@@ -1,0 +1,14 @@
+# Contao 6: ersetzt den Listener aus nested_content.yaml (gleiche Service-ID) durch die Variante für RecordLabel
+services:
+  Kiwi\Contao\CmxBundle\NestedContent\NestedContentViewListener:
+    class: Kiwi\Contao\CmxBundle\NestedContent\RecordLabelNestedContentViewListener
+    decorates: contao.listener.data_container.content_element_view
+    autowire: true
+    autoconfigure: false
+    arguments:
+      $framework: '@contao.framework'
+      $translator: '@translator'
+      $twig: '@twig'
+      $connection: '@database_connection'
+      $compositor: '@contao.fragment.compositor'
+      $operationsBuilder: '@contao.data_container.operations_builder'
