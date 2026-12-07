@@ -1,0 +1,141 @@
+// Accordion wizard (AccordionWizardWidget): entries as an accordion – the toggler shows a copy of the
+// toggler field, all fields are in the content below it (collapsed by default)
+.cmx-accordion-wizard {
+  margin-top: 3px;
+
+  &__items {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0 0 10px;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__item {
+    border: 1px solid var(--border, #e6e6e8);
+    border-radius: 4px;
+    background: var(--content-bg, #fff);
+  }
+
+  // header: handle, toggler (chevron + copy of the toggler field), delete
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px;
+  }
+
+  // the content fields below the toggler
+  &__field.widget {
+    margin: 0 0 10px;
+    padding: 0;
+  }
+
+  &__handle,
+  &__toggle,
+  &__delete {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    background: none center / 16px no-repeat;
+    cursor: pointer;
+  }
+
+  &__handle {
+    cursor: grab;
+
+    &:active {
+      cursor: grabbing;
+    }
+  }
+
+  // toggler: chevron (right when closed, down when open) and the text of the toggler field
+  &__toggle {
+    flex: 1 1 auto;
+    justify-content: flex-start;
+    gap: 8px;
+    width: auto;
+    min-width: 0;
+    height: auto;
+    min-height: 24px;
+    text-align: left;
+
+    &::before {
+      content: "";
+      flex: 0 0 24px;
+      height: 24px;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 3l5 5-5 5' fill='none' stroke='%23666' stroke-width='1.75'/%3E%3C/svg%3E") center / 16px no-repeat;
+      opacity: .7;
+      transition: transform .15s ease;
+    }
+
+    &:hover::before,
+    &:focus-visible::before {
+      opacity: 1;
+    }
+
+    &[aria-expanded="true"]::before {
+      transform: rotate(90deg);
+    }
+  }
+
+  &__summary {
+    overflow: hidden;
+    font-weight: 600;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+
+    &.is-empty {
+      font-weight: normal;
+      font-style: italic;
+      color: var(--text-light, #999);
+    }
+  }
+
+  // drag and drop: the entry being dragged and the drop line
+  &__item {
+    position: relative;
+
+    &.is-dragging {
+      opacity: .4;
+    }
+
+    &.is-drop-before::before,
+    &.is-drop-after::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--green, #589b0e);
+    }
+
+    &.is-drop-before::before {
+      top: -5px;
+    }
+
+    &.is-drop-after::after {
+      bottom: -5px;
+    }
+  }
+
+  &__body {
+    padding: 0 6px 8px 36px;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  [data-color-scheme="dark"] & {
+    &__toggle::before {
+      filter: invert(1);
+    }
+  }
+}
