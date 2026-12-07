@@ -7,7 +7,9 @@ import '../styles/accordionWizard.scss';
  * (native HTML drag and drop; while dragging only a drop line is shown, the entry is moved once on
  * drop, so the editors are not recreated all the time) or with the arrow keys on the handle.
  * With "toggleField" (DCA), an eye button in the header shows/hides an entry: it switches the value of
- * a hidden input ('1' or '') and the icon. New entries are visible.
+ * a hidden input ('1' or '') and the icon. New entries are visible. In the edit view of a saved record
+ * (data-visibility-field on the wizard), saved entries (data-visibility-check) are saved right away by a
+ * back end Ajax request; if that fails, the change stays in the form and is saved with it.
  * Event delegation on the document, so it works after Turbo navigations and for entries added later.
  *
  * New entries are copies of the first entry with emptied fields; names and IDs are switched to the
@@ -28,6 +30,37 @@ const selectors = {
 };
 
 const items = (wizard) => [...wizard.querySelectorAll(selectors.item)];
+
+// save the visibility of a saved entry right away (back end Ajax request to the edit view)
+const saveVisibility = async (wizard, item, visible) => {
+    const field = wizard.dataset.visibilityField;
+    const check = item.dataset.visibilityCheck;
+    const token = wizard.closest('form')?.querySelector('input[name="REQUEST_TOKEN"]')?.value;
+
+    if (!field || check === undefined || !token) {
+        return;
+    }
+
+    const body = new FormData();
+    body.append('action', 'cmxAccordionVisibility');
+    body.append('REQUEST_TOKEN', token);
+    body.append('field', field);
+    body.append('index', item.dataset.index);
+    body.append('value', visible ? '1' : '');
+    body.append('check', check);
+
+    item.classList.add('is-saving');
+
+    try {
+        const response = await fetch(window.location.href, { method: 'POST', body, headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+        item.classList.toggle('is-saved', response.ok);
+        setTimeout(() => item.classList.remove('is-saved'), 1000);
+    } catch (e) {
+        // stays in the form and is saved with it
+    } finally {
+        item.classList.remove('is-saving');
+    }
+};
 
 // show/hide an entry (only with "toggleField"): hidden input, eye icon and a class on the entry
 const setVisible = (item, visible) => {
@@ -149,6 +182,9 @@ const addItem = (wizard) => {
 
     item.dataset.index = to;
 
+    // not saved yet: the eye only changes the form
+    delete item.dataset.visibilityCheck;
+
     // editors: the same config as the matching textarea of the source (a copy, the controller sets "target" on it)
     item.querySelectorAll('textarea').forEach((textarea) => {
         textarea.removeAttribute('style');
@@ -226,7 +262,9 @@ document.addEventListener('click', (event) => {
         setOpen(item, item.querySelector(selectors.body).hidden);
     } else if (event.target.closest('[data-cmx-accordion-visibility]')) {
         event.preventDefault();
-        setVisible(item, item.querySelector('[data-cmx-accordion-visibility-input]')?.value === '');
+        const visible = item.querySelector('[data-cmx-accordion-visibility-input]')?.value === '';
+        setVisible(item, visible);
+        saveVisibility(wizard, item, visible);
     } else if (event.target.closest('[data-cmx-accordion-delete]')) {
         event.preventDefault();
         deleteItem(wizard, item);

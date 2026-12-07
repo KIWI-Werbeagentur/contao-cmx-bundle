@@ -23,6 +23,8 @@ services:
     arguments:
       - '@contao.routing.content_url_generator'
   Kiwi\Contao\CmxBundle\Widget\Backend\IconedSelectMenuWidget: ~
+  # accordion wizard: save the visibility of an entry right away (eye button)
+  Kiwi\Contao\CmxBundle\EventListener\AccordionWizardVisibilityListener: ~
   contao_anchor.picker.anchor_provider:
     class: Kiwi\Contao\CmxBundle\Picker\AnchorPickerProvider
     arguments:

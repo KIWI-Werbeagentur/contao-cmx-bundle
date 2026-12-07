@@ -7,6 +7,8 @@ namespace Kiwi\Contao\CmxBundle\Widget\Backend;
 use Contao\Backend;
 use Contao\BackendTemplate;
 use Contao\Config;
+use Contao\DC_Table;
+use Contao\Input;
 use Contao\Image;
 use Contao\StringUtil;
 use Contao\System;
@@ -32,6 +34,8 @@ use Contao\Widget;
  * With "toggleField", every entry gets an eye button in its header; the entry then stores '1' (visible)
  * or '' (hidden) under that key. Entries without the key count as visible, so it can be added later.
  * The key does not count as content: an entry with nothing but the toggle is still empty.
+ * In the edit view of a saved record, the eye saves right away (Ajax, AccordionWizardVisibilityListener);
+ * for new or changed entries it is saved with the form.
  *
  * Every field is a regular back end widget ($GLOBALS['BE_FFL'][inputType]) with its own validation;
  * "rte" on a textarea attaches the editor (be_<rte> template) like Contao does for normal fields.
@@ -82,7 +86,7 @@ class AccordionWizardWidget extends Widget
             $entries[] = [];
         }
 
-        $html = '<div class="cmx-accordion-wizard" id="ctrl_'.$this->strId.'" data-cmx-accordion-wizard data-name="'.$this->strName.'" data-id="'.$this->strId.'" data-toggler="'.StringUtil::specialchars($toggler).'" data-empty-label="'.$this->lang('cmxAccordionEmpty', 'New entry').'">';
+        $html = '<div class="cmx-accordion-wizard" id="ctrl_'.$this->strId.'"'.($this->canSaveVisibility() ? ' data-visibility-field="'.StringUtil::specialchars($this->strField).'"' : '').' data-cmx-accordion-wizard data-name="'.$this->strName.'" data-id="'.$this->strId.'" data-toggler="'.StringUtil::specialchars($toggler).'" data-empty-label="'.$this->lang('cmxAccordionEmpty', 'New entry').'">';
         $html .= '<input type="hidden" name="'.$this->strName.'" value="">';
         $html .= '<ol class="cmx-accordion-wizard__items">';
 
@@ -195,7 +199,16 @@ class AccordionWizardWidget extends Widget
             }
         }
 
-        return '<li class="cmx-accordion-wizard__item'.($this->isVisible($entry) ? '' : ' is-invisible').'" data-cmx-accordion-item data-index="'.StringUtil::specialchars((string) $index).'">'
+        // saved value of the toggler field: the Ajax request checks that the entry is still the same
+        $check = '';
+
+        if ($this->canSaveVisibility()) {
+            $value = $entry[$toggler] ?? '';
+            $value = \is_array($value) ? implode(',', array_filter($value, \is_scalar(...))) : (string) $value;
+            $check = ' data-visibility-check="'.StringUtil::specialchars($value).'"';
+        }
+
+        return '<li class="cmx-accordion-wizard__item'.($this->isVisible($entry) ? '' : ' is-invisible').'" data-cmx-accordion-item data-index="'.StringUtil::specialchars((string) $index).'"'.$check.'>'
             .'<div class="cmx-accordion-wizard__header">'
             .'<button type="button" class="cmx-accordion-wizard__handle" title="'.$this->lang('cmxAccordionMove', 'Drag to move (or use the arrow keys)').'" data-cmx-accordion-handle>'.Image::getHtml('drag.svg').'</button>'
             .'<button type="button" class="cmx-accordion-wizard__toggle" aria-expanded="'.($open ? 'true' : 'false').'" aria-controls="'.$bodyId.'" title="'.$this->lang('cmxAccordionToggle', 'Show/hide').'" data-cmx-accordion-toggle>'
@@ -326,6 +339,18 @@ class AccordionWizardWidget extends Widget
     private function getToggleField(): string
     {
         return (string) $this->toggleField;
+    }
+
+    /**
+     * The eye saves right away: edit view of a saved record, entries as saved (not re-rendered input)
+     */
+    private function canSaveVisibility(): bool
+    {
+        return '' !== $this->getToggleField()
+            && !$this->validatedWidgets
+            && $this->objDca instanceof DC_Table
+            && $this->objDca->id
+            && 'edit' === Input::get('act');
     }
 
     private function isVisible(array $entry): bool

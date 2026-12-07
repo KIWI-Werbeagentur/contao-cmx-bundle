@@ -86,6 +86,16 @@
     }
   }
 
+  // eye saved right away: short feedback
+  &__item.is-saving &__visibility {
+    opacity: .4;
+  }
+
+  &__item.is-saved &__visibility {
+    outline: 2px solid var(--green, #589b0e);
+    border-radius: 3px;
+  }
+
   // hidden entries (eye closed, "toggleField"): dimmed title
   &__item.is-invisible &__summary {
     opacity: .5;

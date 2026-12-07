@@ -2,10 +2,10 @@
   "entrypoints": {
     "backend": {
       "css": [
-        "/bundles/kiwicmx/backend.16fb7b64.css"
+        "/bundles/kiwicmx/backend.41f7f829.css"
       ],
       "js": [
-        "/bundles/kiwicmx/backend.b48a7a81.js"
+        "/bundles/kiwicmx/backend.7d320651.js"
       ]
     },
     "nested-content": {
