@@ -31,7 +31,8 @@ const selectors = {
 
 const items = (wizard) => [...wizard.querySelectorAll(selectors.item)];
 
-// save the visibility of a saved entry right away (back end Ajax request to the edit view)
+// save the visibility of a saved entry right away (back end Ajax request to the edit view);
+// only the visibility of this one entry is sent and saved, not the other (unsaved) changes in the form
 const saveVisibility = async (wizard, item, visible) => {
     const field = wizard.dataset.visibilityField;
     const check = item.dataset.visibilityCheck;
@@ -75,11 +76,9 @@ const setVisible = (item, visible) => {
     button.setAttribute('aria-pressed', visible ? 'true' : 'false');
     item.classList.toggle('is-invisible', !visible);
 
-    const icon = button.querySelector('img');
-
-    if (icon) {
-        icon.src = visible ? button.dataset.iconVisible : button.dataset.iconInvisible;
-    }
+    // Contao renders every icon twice (light and dark color scheme): switch the wrapper
+    button.querySelector('[data-cmx-accordion-icon="visible"]')?.toggleAttribute('hidden', !visible);
+    button.querySelector('[data-cmx-accordion-icon="invisible"]')?.toggleAttribute('hidden', visible);
 };
 
 const saveEditors = (item) => {

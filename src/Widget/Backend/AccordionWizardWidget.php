@@ -376,8 +376,10 @@ class AccordionWizardWidget extends Widget
 
         return '<input type="hidden" name="'.$this->strName.'['.$index.']['.StringUtil::specialchars($toggleField).']" value="'.($visible ? '1' : '').'" data-cmx-accordion-visibility-input>'
             .'<button type="button" class="cmx-accordion-wizard__visibility" aria-pressed="'.($visible ? 'true' : 'false').'" title="'.$title.'"'
-            .' data-cmx-accordion-visibility data-icon-visible="'.StringUtil::specialchars(Image::getUrl('visible.svg')).'" data-icon-invisible="'.StringUtil::specialchars(Image::getUrl('invisible.svg')).'">'
-            .Image::getHtml($visible ? 'visible.svg' : 'invisible.svg', $title)
+            .' data-cmx-accordion-visibility>'
+            // both icons (each with its light and dark variant), the JS only switches which one is shown
+            .'<span class="cmx-accordion-wizard__icon" data-cmx-accordion-icon="visible"'.($visible ? '' : ' hidden').'>'.Image::getHtml('visible.svg', $title).'</span>'
+            .'<span class="cmx-accordion-wizard__icon" data-cmx-accordion-icon="invisible"'.($visible ? ' hidden' : '').'>'.Image::getHtml('invisible.svg', $title).'</span>'
             .'</button>';
     }
 
