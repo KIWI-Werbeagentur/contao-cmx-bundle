@@ -22,11 +22,16 @@ use Contao\Widget;
  * DCA (inputType "accordionWizard"):
  *   'eval' => [
  *       'togglerField' => 'question',             // field shown in the toggler (default: the first field)
+ *       'toggleField' => 'published',             // optional: eye in the header to show/hide an entry
  *       'accordionFields' => [                    // the fields of an entry, like DCA fields
  *           'question' => ['label' => ['Frage'], 'inputType' => 'text', 'eval' => ['mandatory' => true]],
  *           'answer' => ['label' => ['Antwort'], 'inputType' => 'textarea', 'eval' => ['rte' => 'tinyMCE']],
  *       ],
  *   ]
+ *
+ * With "toggleField", every entry gets an eye button in its header; the entry then stores '1' (visible)
+ * or '' (hidden) under that key. Entries without the key count as visible, so it can be added later.
+ * The key does not count as content: an entry with nothing but the toggle is still empty.
  *
  * Every field is a regular back end widget ($GLOBALS['BE_FFL'][inputType]) with its own validation;
  * "rte" on a textarea attaches the editor (be_<rte> template) like Contao does for normal fields.
@@ -48,6 +53,13 @@ class AccordionWizardWidget extends Widget
      */
     private array $validatedWidgets = [];
 
+    /**
+     * Visibility of the entries of the last validation (see $validatedWidgets)
+     *
+     * @var list<string>
+     */
+    private array $validatedVisibility = [];
+
     public function generate(): string
     {
         $fields = $this->getAccordionFields();
@@ -56,6 +68,14 @@ class AccordionWizardWidget extends Widget
         $entries = $this->validatedWidgets
             ? array_map(static fn (array $widgets): array => array_map(static fn (Widget $w): mixed => $w->value, $widgets), $this->validatedWidgets)
             : array_values(array_filter(StringUtil::deserialize($this->varValue, true), \is_array(...)));
+
+        if ($this->validatedWidgets && '' !== ($toggleField = $this->getToggleField())) {
+            foreach ($entries as $i => &$entry) {
+                $entry[$toggleField] = $this->validatedVisibility[$i] ?? '1';
+            }
+
+            unset($entry);
+        }
 
         // always one entry to edit (and to copy for new entries)
         if ([] === $entries) {
@@ -81,7 +101,9 @@ class AccordionWizardWidget extends Widget
         $fields = $this->getAccordionFields();
         $posted = $this->getPost($this->strName);
         $entries = [];
+        $toggleField = $this->getToggleField();
         $this->validatedWidgets = [];
+        $this->validatedVisibility = [];
 
         foreach (\is_array($posted) ? array_keys($posted) : [] as $key) {
             if (!\is_array($posted[$key])) {
@@ -116,6 +138,11 @@ class AccordionWizardWidget extends Widget
                 }
             }
 
+            if ('' !== $toggleField) {
+                $entry[$toggleField] = '' === (string) ($posted[$key][$toggleField] ?? '1') ? '' : '1';
+                $this->validatedVisibility[] = $entry[$toggleField];
+            }
+
             $this->validatedWidgets[] = $widgets;
             $entries[] = $entry;
         }
@@ -129,6 +156,7 @@ class AccordionWizardWidget extends Widget
         // keep the posted input for the form only if it has to be shown again
         if (!$this->hasErrors()) {
             $this->validatedWidgets = [];
+            $this->validatedVisibility = [];
         }
     }
 
@@ -167,12 +195,13 @@ class AccordionWizardWidget extends Widget
             }
         }
 
-        return '<li class="cmx-accordion-wizard__item" data-cmx-accordion-item data-index="'.StringUtil::specialchars((string) $index).'">'
+        return '<li class="cmx-accordion-wizard__item'.($this->isVisible($entry) ? '' : ' is-invisible').'" data-cmx-accordion-item data-index="'.StringUtil::specialchars((string) $index).'">'
             .'<div class="cmx-accordion-wizard__header">'
             .'<button type="button" class="cmx-accordion-wizard__handle" title="'.$this->lang('cmxAccordionMove', 'Drag to move (or use the arrow keys)').'" data-cmx-accordion-handle>'.Image::getHtml('drag.svg').'</button>'
             .'<button type="button" class="cmx-accordion-wizard__toggle" aria-expanded="'.($open ? 'true' : 'false').'" aria-controls="'.$bodyId.'" title="'.$this->lang('cmxAccordionToggle', 'Show/hide').'" data-cmx-accordion-toggle>'
             .'<span class="cmx-accordion-wizard__summary'.('' === $summary ? ' is-empty' : '').'" data-cmx-accordion-summary>'.('' !== $summary ? StringUtil::specialchars($summary) : $this->lang('cmxAccordionEmpty', 'New entry')).'</span>'
             .'</button>'
+            .$this->renderVisibility($index, $entry)
             .'<button type="button" class="cmx-accordion-wizard__delete" title="'.$this->lang('cmxAccordionDelete', 'Delete').'" data-cmx-accordion-delete>'.Image::getHtml('delete.svg').'</button>'
             .'</div>'
             .'<div class="cmx-accordion-wizard__body" id="'.$bodyId.'"'.($open ? '' : ' hidden').' data-cmx-accordion-body>'
@@ -294,8 +323,47 @@ class AccordionWizardWidget extends Widget
         return isset($fields[$toggler]) ? $toggler : (string) array_key_first($fields);
     }
 
+    private function getToggleField(): string
+    {
+        return (string) $this->toggleField;
+    }
+
+    private function isVisible(array $entry): bool
+    {
+        $toggleField = $this->getToggleField();
+
+        return '' === $toggleField || '' !== (string) ($entry[$toggleField] ?? '1');
+    }
+
+    /**
+     * Eye button and hidden input for the visibility of an entry (only with "toggleField")
+     */
+    private function renderVisibility(int|string $index, array $entry): string
+    {
+        $toggleField = $this->getToggleField();
+
+        if ('' === $toggleField) {
+            return '';
+        }
+
+        $visible = $this->isVisible($entry);
+        $title = $this->lang('cmxAccordionVisibility', 'Show/hide entry');
+
+        return '<input type="hidden" name="'.$this->strName.'['.$index.']['.StringUtil::specialchars($toggleField).']" value="'.($visible ? '1' : '').'" data-cmx-accordion-visibility-input>'
+            .'<button type="button" class="cmx-accordion-wizard__visibility" aria-pressed="'.($visible ? 'true' : 'false').'" title="'.$title.'"'
+            .' data-cmx-accordion-visibility data-icon-visible="'.StringUtil::specialchars(Image::getUrl('visible.svg')).'" data-icon-invisible="'.StringUtil::specialchars(Image::getUrl('invisible.svg')).'">'
+            .Image::getHtml($visible ? 'visible.svg' : 'invisible.svg', $title)
+            .'</button>';
+    }
+
     private function isEmptyEntry(array $entry): bool
     {
+        $toggleField = $this->getToggleField();
+
+        if ('' !== $toggleField) {
+            unset($entry[$toggleField]);
+        }
+
         foreach ($entry as $value) {
             $value = \is_array($value) ? implode('', array_map(strval(...), array_filter($value, \is_scalar(...)))) : (string) $value;
 

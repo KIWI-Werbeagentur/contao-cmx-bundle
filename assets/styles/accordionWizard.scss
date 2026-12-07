@@ -34,6 +34,7 @@
 
   &__handle,
   &__toggle,
+  &__visibility,
   &__delete {
     flex: 0 0 auto;
     display: inline-flex;
@@ -83,6 +84,11 @@
     &[aria-expanded="true"]::before {
       transform: rotate(90deg);
     }
+  }
+
+  // hidden entries (eye closed, "toggleField"): dimmed title
+  &__item.is-invisible &__summary {
+    opacity: .5;
   }
 
   &__summary {

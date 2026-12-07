@@ -6,6 +6,8 @@ import '../styles/accordionWizard.scss';
  * while typing. Toggle, add, delete and sort entries – sorting by drag and drop on the handle
  * (native HTML drag and drop; while dragging only a drop line is shown, the entry is moved once on
  * drop, so the editors are not recreated all the time) or with the arrow keys on the handle.
+ * With "toggleField" (DCA), an eye button in the header shows/hides an entry: it switches the value of
+ * a hidden input ('1' or '') and the icon. New entries are visible.
  * Event delegation on the document, so it works after Turbo navigations and for entries added later.
  *
  * New entries are copies of the first entry with emptied fields; names and IDs are switched to the
@@ -26,6 +28,26 @@ const selectors = {
 };
 
 const items = (wizard) => [...wizard.querySelectorAll(selectors.item)];
+
+// show/hide an entry (only with "toggleField"): hidden input, eye icon and a class on the entry
+const setVisible = (item, visible) => {
+    const button = item.querySelector('[data-cmx-accordion-visibility]');
+    const input = item.querySelector('[data-cmx-accordion-visibility-input]');
+
+    if (!button || !input) {
+        return;
+    }
+
+    input.value = visible ? '1' : '';
+    button.setAttribute('aria-pressed', visible ? 'true' : 'false');
+    item.classList.toggle('is-invisible', !visible);
+
+    const icon = button.querySelector('img');
+
+    if (icon) {
+        icon.src = visible ? button.dataset.iconVisible : button.dataset.iconInvisible;
+    }
+};
 
 const saveEditors = (item) => {
     item.querySelectorAll('textarea').forEach((textarea) => window.tinymce?.get(textarea.id)?.save());
@@ -82,6 +104,8 @@ const clearFields = (item) => {
 
         window.tinymce?.get(field.id)?.setContent('');
     });
+
+    setVisible(item, true);
 
     item.querySelectorAll('.tl_error').forEach((el) => el.remove());
     item.querySelectorAll('.error').forEach((el) => el.classList.remove('error'));
@@ -200,6 +224,9 @@ document.addEventListener('click', (event) => {
     if (event.target.closest(selectors.toggle)) {
         event.preventDefault();
         setOpen(item, item.querySelector(selectors.body).hidden);
+    } else if (event.target.closest('[data-cmx-accordion-visibility]')) {
+        event.preventDefault();
+        setVisible(item, item.querySelector('[data-cmx-accordion-visibility-input]')?.value === '');
     } else if (event.target.closest('[data-cmx-accordion-delete]')) {
         event.preventDefault();
         deleteItem(wizard, item);
