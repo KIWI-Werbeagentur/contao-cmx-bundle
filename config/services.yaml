@@ -18,7 +18,6 @@ services:
       - '@assets.packages'
       - '@contao.routing.scope_matcher'
       - '@request_stack'
-      - '%kernel.environment%'
   Kiwi\Contao\CmxBundle\EventListener\ReplaceInsertTagsListener:
     arguments:
       - '@contao.routing.content_url_generator'

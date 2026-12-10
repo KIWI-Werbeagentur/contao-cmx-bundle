@@ -18,7 +18,6 @@ class LoadDataContainerListener
         private readonly Packages $packages,
         private readonly ScopeMatcher $scopeMatcher,
         private readonly RequestStack $requestStack,
-        private readonly string $environment,
     ) {
     }
 
@@ -40,13 +39,7 @@ class LoadDataContainerListener
             ));
         }
 
-        if (
-            $this->scopeMatcher->isBackendRequest($request ?? Request::create(''))
-            ||
-            $this->environment === 'dev'
-            ||
-            $isPreview
-        ) {
+        if ($this->scopeMatcher->isBackendRequest($request ?? Request::create(''))) {
             $GLOBALS['TL_CSS']['backend.css'] = trim($this->packages->getUrl(
                 'backend.css',
                 'kiwi_cmx',
