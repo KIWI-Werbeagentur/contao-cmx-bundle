@@ -61,6 +61,15 @@ $hover-trail: color-mix(in srgb, var(--hover-row) 35%, var(--content-bg));
   height: auto;
 }
 
+/* Contao rahmt das eigene Hauptfeld über „#main .content“ ein, der Selektor trifft aber auch
+   Vorschauen von Elementen mit der Klasse „content“ (Designer-Templates) – dort aufheben */
+#main .tl_content .cte_preview .content {
+  margin: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+
 /* Griff zum Umsortieren, wie der Griff der Liste */
 .nested-records__record .cte_type.draggable {
   display: flex;
