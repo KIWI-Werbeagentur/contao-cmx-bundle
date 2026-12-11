@@ -35,6 +35,14 @@
   contain: none !important;
 }
 
+/* Ausgefahren legt Contao den „…“-Streifen (40px, absolut, z-index 1) weiter über den unteren
+   Rand der Gruppe – dort liegt der „…“-Knopf des letzten Kindelements und wäre nicht klickbar.
+   Den Streifen deshalb unter den Inhalt stellen statt darüber. */
+.cte_content:has(> .cte_preview > .nested-records):not([style*="max-height"]) > .limit_toggler {
+  position: static;
+  height: auto;
+}
+
 /* Griff zum Umsortieren, wie der Griff der Liste */
 .nested-records__record .cte_type.draggable {
   display: flex;
