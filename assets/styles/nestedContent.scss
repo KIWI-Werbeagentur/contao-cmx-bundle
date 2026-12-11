@@ -24,6 +24,24 @@
   opacity: .6;
 }
 
+/* Hover: :hover gilt für alle Vorfahren, Contao hebt so die ganze Kette der Gruppen gleich stark
+   hervor. Nur der Eintrag unter der Maus bekommt die volle Farbe, die Gruppen darüber eine
+   gedämpfte (deckend, damit der Verlauf eingeklappter Vorschauen dazu passt). */
+$hover-trail: color-mix(in srgb, var(--hover-row) 35%, var(--content-bg));
+
+.hover-div:has(.nested-records .hover-div:hover) {
+  background-color: $hover-trail !important;
+}
+
+.hover-div:has(.nested-records .hover-div:hover) > .cte_content[style*="max-height"] > .limit_toggler {
+  background: linear-gradient(transparent, $hover-trail 60%);
+}
+
+/* Nicht überfahrene Kindelemente einer überfahrenen Gruppe behalten den normalen Verlauf */
+.nested-records .hover-div:not(:hover) > .cte_content[style*="max-height"] > .limit_toggler {
+  background: linear-gradient(transparent, var(--content-bg) 60%);
+}
+
 /* Gruppen bleiben wie alle Vorschauen erst eingeklappt (Höhenbegrenzung der Liste, „…“ zum
    Ausfahren). Ausgefahren darf der Inhalt überstehen, damit die Menüs der Kindelemente nicht
    abgeschnitten werden (Contao lässt overflow: hidden und contain: paint auch dann stehen). */
@@ -33,6 +51,23 @@
 
 .cte_content:not([style*="max-height"]) > .cte_preview:has(> .nested-records) {
   contain: none !important;
+}
+
+/* Ausgefahren legt Contao den „…“-Streifen (40px, absolut, z-index 1) weiter über den unteren
+   Rand der Gruppe – dort liegt der „…“-Knopf des letzten Kindelements und wäre nicht klickbar.
+   Den Streifen deshalb unter den Inhalt stellen statt darüber. */
+.cte_content:has(> .cte_preview > .nested-records):not([style*="max-height"]) > .limit_toggler {
+  position: static;
+  height: auto;
+}
+
+/* Contao rahmt das eigene Hauptfeld über „#main .content“ ein, der Selektor trifft aber auch
+   Vorschauen von Elementen mit der Klasse „content“ (Designer-Templates) – dort aufheben */
+#main .tl_content .cte_preview .content {
+  margin: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
 }
 
 /* Griff zum Umsortieren, wie der Griff der Liste */
