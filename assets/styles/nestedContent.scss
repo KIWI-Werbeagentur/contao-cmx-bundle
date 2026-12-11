@@ -24,6 +24,24 @@
   opacity: .6;
 }
 
+/* Hover: :hover gilt für alle Vorfahren, Contao hebt so die ganze Kette der Gruppen gleich stark
+   hervor. Nur der Eintrag unter der Maus bekommt die volle Farbe, die Gruppen darüber eine
+   gedämpfte (deckend, damit der Verlauf eingeklappter Vorschauen dazu passt). */
+$hover-trail: color-mix(in srgb, var(--hover-row) 35%, var(--content-bg));
+
+.hover-div:has(.nested-records .hover-div:hover) {
+  background-color: $hover-trail !important;
+}
+
+.hover-div:has(.nested-records .hover-div:hover) > .cte_content[style*="max-height"] > .limit_toggler {
+  background: linear-gradient(transparent, $hover-trail 60%);
+}
+
+/* Nicht überfahrene Kindelemente einer überfahrenen Gruppe behalten den normalen Verlauf */
+.nested-records .hover-div:not(:hover) > .cte_content[style*="max-height"] > .limit_toggler {
+  background: linear-gradient(transparent, var(--content-bg) 60%);
+}
+
 /* Gruppen bleiben wie alle Vorschauen erst eingeklappt (Höhenbegrenzung der Liste, „…“ zum
    Ausfahren). Ausgefahren darf der Inhalt überstehen, damit die Menüs der Kindelemente nicht
    abgeschnitten werden (Contao lässt overflow: hidden und contain: paint auch dann stehen). */
