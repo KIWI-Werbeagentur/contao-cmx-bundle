@@ -10,6 +10,35 @@
 
   window.cmxNestedSortable = true;
 
+  // „In das Element einfügen“ (Kopieren/Verschieben, mode=3 in ein Inhaltselement) rendert Contao an den
+  // Elementen der Liste, daher fehlt dort nested=<Tiefe> (siehe NestedContentRenderingTrait::markActionLinks).
+  // Das eingefügte Element liegt immer eine Ebene unter der Liste (Kindelemente haben keine Einfüge-Buttons);
+  // mit nested=1 führen „Zurück“ und die Weiterleitung danach wieder in diese Liste statt in die Gruppe.
+  // Capture-Phase, damit die Adresse vor Turbos Formularversand angepasst ist.
+  document.addEventListener('submit', (event) => {
+    const form = event.target;
+    const action = form.getAttribute('action');
+
+    if (!action) {
+      return;
+    }
+
+    const url = new URL(action, window.location.href);
+    const params = url.searchParams;
+
+    if (
+      !['copy', 'cut', 'copyAll', 'cutAll'].includes(params.get('act'))
+      || '3' !== params.get('mode')
+      || 'tl_content' !== params.get('ptable')
+      || params.has('nested')
+    ) {
+      return;
+    }
+
+    params.set('nested', '1');
+    form.setAttribute('action', url.toString());
+  }, true);
+
   let dragged = null;
   let startIndex = -1;
 
