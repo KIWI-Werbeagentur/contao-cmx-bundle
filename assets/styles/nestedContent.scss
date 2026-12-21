@@ -53,6 +53,18 @@ $hover-trail: color-mix(in srgb, var(--hover-row) 35%, var(--content-bg));
   contain: none !important;
 }
 
+/* Eingeklappt würde die Höhenbegrenzung das Menü eines Kindelements abschneiden: solange es offen
+   ist, die Gruppe ausfahren. Überstehen lassen statt ausfahren würde den Rest der Gruppe über die
+   folgenden Elemente legen. */
+.cte_content[style*="max-height"]:has(> .cte_preview > .nested-records .operations-menu.show) {
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+.cte_content[style*="max-height"] > .cte_preview:has(> .nested-records .operations-menu.show) {
+  contain: none !important;
+}
+
 /* Ausgefahren legt Contao den „…“-Streifen (40px, absolut, z-index 1) weiter über den unteren
    Rand der Gruppe – dort liegt der „…“-Knopf des letzten Kindelements und wäre nicht klickbar.
    Den Streifen deshalb unter den Inhalt stellen statt darüber. */
