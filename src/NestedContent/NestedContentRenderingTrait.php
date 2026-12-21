@@ -111,15 +111,15 @@ trait NestedContentRenderingTrait
     }
 
     /**
-     * Aktions-Links (Bearbeiten, Löschen, …) mit nested=<Tiefe> versehen: „Zurück“ und die
-     * Weiterleitung nach der Aktion überspringen so viele Gruppen-Ebenen und führen wieder in diese
-     * Übersicht (NestedBackUrlAnalyzer).
+     * Aktions-Links (Bearbeiten, Toggle, …) und -Formulare (Kopieren, Verschieben, Löschen: POST)
+     * mit nested=<Tiefe> versehen: „Zurück“ und die Weiterleitung nach der Aktion überspringen so
+     * viele Gruppen-Ebenen und führen wieder in diese Übersicht (NestedBackUrlAnalyzer).
      */
     private function markActionLinks(string $html): string
     {
         return (string) preg_replace_callback(
-            '/href="([^"]*[?&;]act=[^"]*)"/',
-            fn (array $m): string => 'href="'.$m[1].'&amp;'.NestedBackUrlAnalyzer::QUERY_PARAMETER.'='.$this->depth.'"',
+            '/(href|action)="([^"]*[?&;]act=[^"]*)"/',
+            fn (array $m): string => $m[1].'="'.$m[2].'&amp;'.NestedBackUrlAnalyzer::QUERY_PARAMETER.'='.$this->depth.'"',
             $html,
         );
     }
