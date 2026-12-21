@@ -128,4 +128,21 @@
     save(record);
     handle.focus();
   }, true);
+
+  // Strg-/Cmd-Klick (Touch: Doppeltipp) öffnet einen Eintrag über Contaos deeplink-Controller. Der lässt
+  // den Klick weiterlaufen, also öffnen ihn auch alle umgebenden Gruppen, und die äußerste gewinnt. Den
+  // Klick deshalb am innersten Kindelement anhalten – nur in den Fällen, in denen deeplink überhaupt
+  // reagiert, sonst schlösse z. B. das Bedienmenü (Klick aufs Dokument) nicht mehr. Der Listener wird
+  // erst hier in der Capture-Phase angehängt; er läuft noch in diesem Klick, weil der Eintrag im Pfad liegt.
+  document.addEventListener('click', (event) => {
+    const primaryKey = /^(Mac|iPhone|iPad)/.test(navigator.platform) ? 'metaKey' : 'ctrlKey';
+
+    if ((!event[primaryKey] && event.pointerType === 'mouse') || event.target.closest('a, button')) {
+      return;
+    }
+
+    event.target
+      .closest('.nested-records__record > .inside')
+      ?.addEventListener('click', (e) => e.stopPropagation(), { once: true });
+  }, true);
 })();
