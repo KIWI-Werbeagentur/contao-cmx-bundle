@@ -177,4 +177,41 @@
       .closest('.nested-records__record > .inside')
       ?.addEventListener('click', (e) => e.stopPropagation(), { once: true });
   }, true);
+
+  // Mehrfachauswahl: Die Checkboxen der Kindelemente laufen nicht über Contaos check-all-Controller, damit
+  // „Alle auswählen“ und die Bereichsauswahl der Liste nur die direkten Elemente nehmen. Der Klick auf die
+  // Zeile schaltet die eigene Checkbox; Shift-Klick wählt wie bei Contao (Zustand des Startelements) einen
+  // Bereich, aber nur unter den Geschwistern derselben Gruppe. Capture-Phase und angehalten, damit der
+  // Klick nicht die Zeile der umgebenden Gruppe umschaltet.
+  let rangeStart = null;
+
+  const checkbox = (inside) => inside.querySelector(':scope > .tl_content_right > .nested-records__checkbox');
+
+  document.addEventListener('click', (event) => {
+    const inside = event.target.closest?.('.nested-records__record > .inside');
+    const input = inside && checkbox(inside);
+
+    if (!input || input.disabled || event.target.closest('a, button')) {
+      return;
+    }
+
+    event.stopPropagation();
+
+    if (event.target !== input) {
+      input.checked = !input.checked;
+    }
+
+    const list = inside.parentElement.parentElement;
+
+    if (event.shiftKey && rangeStart?.isConnected && rangeStart.closest('.nested-records') === list) {
+      const inputs = records(list).map((record) => checkbox(record.querySelector(':scope > .inside')));
+      const [from, to] = [inputs.indexOf(rangeStart), inputs.indexOf(input)].sort((a, b) => a - b);
+
+      for (const el of inputs.slice(from, to + 1)) {
+        el.checked = rangeStart.checked;
+      }
+    }
+
+    rangeStart = input;
+  }, true);
 })();

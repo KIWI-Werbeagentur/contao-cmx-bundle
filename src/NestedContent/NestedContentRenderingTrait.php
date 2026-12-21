@@ -77,17 +77,21 @@ trait NestedContentRenderingTrait
             'id' => $parentId,
         ]);
 
-        // In der Mehrfachauswahl zeigt Contao statt der Operationen Checkboxen. Die Kindelemente sind dort
-        // nicht auswählbar und bekommen keine Operationen: deren Formulare (Kopieren, Löschen, …)
-        // lägen sonst im Auswahlformular, und das erste </form> würde es vor seinen Buttons beenden.
+        // In der Mehrfachauswahl zeigt Contao statt der Operationen Checkboxen, die Kindelemente bekommen
+        // auch eine. Die Formulare der Operationen (Kopieren, Löschen, …) lägen sonst im Auswahlformular,
+        // und das erste </form> würde es vor seinen Buttons beenden. Ohne tl_tree_checkbox und Contaos
+        // check-all-Attribute: „Alle auswählen“ und die Bereichsauswahl der Liste nehmen nur die direkten
+        // Elemente; Klick und Bereichsauswahl innerhalb einer Gruppe übernimmt nestedContent.js.
         $isSelectMode = 'select' === $this->requestStack->getCurrentRequest()?->query->get('act');
 
         $html = '<div class="nested-records" data-nested-sortable data-pid="'.$parentId.'" data-sort-url="'.StringUtil::specialchars($sortUrl).'">';
 
         foreach ($children as $child) {
             [$label, $preview, $state] = $this->getChildLabelParts($child, $dc);
-            $operations = $isSelectMode ? '' : $this->markActionLinks((string) $this->operationsBuilder->initializeWithButtons('tl_content', $child, $dc));
             $id = (int) $child['id'];
+            $operations = $isSelectMode
+                ? '<input type="checkbox" name="IDS[]" id="ids_'.$id.'" class="nested-records__checkbox" value="'.$id.'">'
+                : $this->markActionLinks((string) $this->operationsBuilder->initializeWithButtons('tl_content', $child, $dc));
             $canSort = $this->security->isGranted(ContaoCorePermissions::DC_PREFIX.'tl_content', new UpdateAction('tl_content', $child));
 
             // eigener Griff (nicht .drag-handle, sonst würde die Sortierung des Artikels die Gruppe greifen)

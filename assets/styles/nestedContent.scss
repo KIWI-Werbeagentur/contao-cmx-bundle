@@ -42,6 +42,22 @@ $hover-trail: color-mix(in srgb, var(--hover-row) 35%, var(--content-bg));
   background: linear-gradient(transparent, var(--content-bg) 60%);
 }
 
+/* Checkboxen der Kindelemente in der Mehrfachauswahl: ohne tl_tree_checkbox (siehe
+   NestedContentRenderingTrait), daher Abstände und Hervorhebung wie dort */
+.nested-records__checkbox {
+  margin: 1px 1px 1px 0;
+}
+
+@supports (hanging-punctuation: first) and (font: -apple-system-body) and (-webkit-appearance: none) {
+  .nested-records__checkbox {
+    margin: 2px 2px 2px 1px;
+  }
+}
+
+.nested-records .hover-div:has(> .tl_content_right > .nested-records__checkbox:checked) {
+  background-color: var(--hover-row) !important;
+}
+
 /* Gruppen bleiben wie alle Vorschauen erst eingeklappt (Höhenbegrenzung der Liste, „…“ zum
    Ausfahren). Ausgefahren darf der Inhalt überstehen, damit die Menüs der Kindelemente nicht
    abgeschnitten werden (Contao lässt overflow: hidden und contain: paint auch dann stehen). */
