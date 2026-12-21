@@ -77,11 +77,16 @@ trait NestedContentRenderingTrait
             'id' => $parentId,
         ]);
 
+        // In der Mehrfachauswahl zeigt Contao statt der Operationen Checkboxen. Die Kindelemente sind dort
+        // nicht auswählbar und bekommen keine Operationen: deren Formulare (Kopieren, Löschen, …)
+        // lägen sonst im Auswahlformular, und das erste </form> würde es vor seinen Buttons beenden.
+        $isSelectMode = 'select' === $this->requestStack->getCurrentRequest()?->query->get('act');
+
         $html = '<div class="nested-records" data-nested-sortable data-pid="'.$parentId.'" data-sort-url="'.StringUtil::specialchars($sortUrl).'">';
 
         foreach ($children as $child) {
             [$label, $preview, $state] = $this->getChildLabelParts($child, $dc);
-            $operations = $this->markActionLinks((string) $this->operationsBuilder->initializeWithButtons('tl_content', $child, $dc));
+            $operations = $isSelectMode ? '' : $this->markActionLinks((string) $this->operationsBuilder->initializeWithButtons('tl_content', $child, $dc));
             $id = (int) $child['id'];
             $canSort = $this->security->isGranted(ContaoCorePermissions::DC_PREFIX.'tl_content', new UpdateAction('tl_content', $child));
 
