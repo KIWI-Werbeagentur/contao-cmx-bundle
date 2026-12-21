@@ -129,15 +129,18 @@
     handle.focus();
   }, true);
 
-  // Strg-/Cmd-Klick (Touch: Doppeltipp) öffnet einen Eintrag über Contaos deeplink-Controller. Der lässt
-  // den Klick weiterlaufen, also öffnen ihn auch alle umgebenden Gruppen, und die äußerste gewinnt. Den
-  // Klick deshalb am innersten Kindelement anhalten – nur in den Fällen, in denen deeplink überhaupt
-  // reagiert, sonst schlösse z. B. das Bedienmenü (Klick aufs Dokument) nicht mehr. Der Listener wird
-  // erst hier in der Capture-Phase angehängt; er läuft noch in diesem Klick, weil der Eintrag im Pfad liegt.
+  // Strg-/Cmd-Klick (Touch/Stift: Doppeltipp) öffnet einen Eintrag über Contaos deeplink-Controller. Der
+  // lässt den Klick weiterlaufen, also öffnen ihn auch alle umgebenden Gruppen, und die äußerste gewinnt.
+  // Den Klick deshalb am innersten Kindelement anhalten – aber nur bei diesen Zeigerklicks: Tastatur-
+  // und Skriptklicks (pointerType leer) laufen normal weiter, sonst schlösse z. B. das Bedienmenü (Klick
+  // aufs Dokument) nicht mehr. Der Listener wird erst hier in der Capture-Phase angehängt; er läuft noch
+  // in diesem Klick, weil der Eintrag im Pfad liegt.
   document.addEventListener('click', (event) => {
     const primaryKey = /^(Mac|iPhone|iPad)/.test(navigator.platform) ? 'metaKey' : 'ctrlKey';
 
-    if ((!event[primaryKey] && event.pointerType === 'mouse') || event.target.closest('a, button')) {
+    const opensRecord = event[primaryKey] || 'touch' === event.pointerType || 'pen' === event.pointerType;
+
+    if (!opensRecord || event.target.closest('a, button')) {
       return;
     }
 
